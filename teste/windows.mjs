@@ -73,11 +73,13 @@ try {
     process.exit(0)
   }
   // A API do GitHub pode levar alguns segundos para mostrar a versão recém-publicada.
-  await go('#/configuracoes')
   const notice = page.getByRole('complementary', { name: 'Atualização disponível' })
   let said
   await until(`oferecer a versão ${next}`, 180, async () => {
     if ((await notice.count()) && (await notice.innerText()).includes(next)) return true
+    // Criar o projeto termina abrindo o construtor, às vezes depois de já gravado: por isso a tela é pedida a cada tentativa.
+    await go('#/configuracoes')
+    await wait(500)
     const search = page.getByRole('button', { name: 'Procurar atualização' })
     if (await search.count()) {
       await search.click({ timeout: 5000 })
