@@ -1,0 +1,26 @@
+name: Diagnóstico
+on: { push: { branches: ['claude/**'] } }
+permissions: { contents: read, actions: read }
+jobs:
+  tela:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - run: |
+          gh run download 52884333164 -n telas -D t; ls -la t
+          echo INICIO; base64 -w 1000 t/falha.png; echo FIM
+  sequencia:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --prefix teste --no-audit --no-fund
+      - run: |
+          s=proxima/satisfactory-master-studio-0.3.0-setup.exe; o=teste/versao-antiga-para-teste.exe
+          node teste/windows.mjs abrir $s 0.3.0
+          node teste/windows.mjs trocar $o 0.0.1 0.3.0 $s
+          node teste/windows.mjs atualizar $o 0.0.1 0.3.0
