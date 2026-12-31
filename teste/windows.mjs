@@ -1,0 +1,77 @@
+// Teste em Windows de verdade. Uso:
+//   node windows.mjs abrir <instalador> <versão>                    instala, abre, grava um projeto e desinstala
+//   node windows.mjs atualizar <instalador antigo> <versão> <nova>  o mesmo e atualiza pelo botão do aplicativo
+import { chromium } from 'playwright-core'
+import { execFileSync, spawn } from 'node:child_process'
+import { existsSync, mkdirSync, rmSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+
+const [, , mode, setup, old, next] = process.argv
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const until = async (what, seconds, fn) => {
+  let last
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; await wait(1000)) { try { const v = await fn(); if (v) return v } catch (e) { last = e } }
+  throw new Error(`Não aconteceu em ${seconds} s: ${what}. ${last ?? ''}`)
+}
+const run = (cmd, ...args) => execFileSync(cmd, args, { encoding: 'utf8' })
+const version = () => run('reg', 'query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Satisfactory Master Studio', '/v', 'DisplayVersion').match(/REG_SZ\s+(\S+)/)[1]
+const pids = () => [...run('tasklist', '/FI', 'IMAGENAME eq satisfactory-master-studio.exe', '/FO', 'CSV', '/NH').matchAll(/"satisfactory[^"]*","(\d+)"/g)].map((m) => m[1])
+const folder = join(process.env.LOCALAPPDATA, 'Satisfactory Master Studio'), exe = join(folder, 'satisfactory-master-studio.exe')
+const data = [process.env.APPDATA, process.env.LOCALAPPDATA].map((d) => join(d, 'studio.satisfactorymaster.app'))
+const projects = () => { const db = new DatabaseSync(join(data[0], 'studio.db'), { readOnly: true }); const n = db.prepare('SELECT count(*) n FROM projects').get().n; db.close(); return n }
+const close = () => { try { run('taskkill', '/F', '/T', '/IM', 'satisfactory-master-studio.exe') } catch { /* já fechado */ } }
+
+mkdirSync('telas', { recursive: true })
+execFileSync(resolve(setup), ['/S'])
+await until('instalar', 90, () => existsSync(exe) && version() === old)
+console.log('Instalada:', old)
+spawn(exe, { detached: true, stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222' } }).unref()
+const browser = await until('abrir o aplicativo', 90, () => chromium.connectOverCDP('http://127.0.0.1:9222'))
+const page = await until('mostrar a janela', 30, () => browser.contexts()[0].pages()[0])
+page.setDefaultTimeout(90_000)
+const go = (hash) => page.evaluate((h) => { location.hash = h }, hash)
+try {
+  await page.getByTestId('intro').waitFor()
+  await page.keyboard.press('Escape')
+  await page.getByTestId('intro').waitFor({ state: 'detached' })
+  await go('#/construtor')
+  await page.getByRole('button', { name: 'Projeto vazio' }).click()
+  await until('gravar o projeto', 30, () => projects() === 1)
+  if (mode === 'abrir') {
+    await go('#/gerador')
+    await page.locator('.names > div').first().waitFor({ state: 'attached' })
+    await wait(4000)
+    await page.screenshot({ path: 'telas/gerador.png' })
+    close()
+    await wait(3000)
+    execFileSync(join(folder, 'uninstall.exe'), ['/S'])
+    await until('desinstalar', 60, () => !existsSync(exe))
+    for (const d of data) rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 })
+    console.log('Abriu, gravou e desinstalou.')
+    process.exit(0)
+  }
+  // A API do GitHub pode levar alguns segundos para mostrar a versão recém-publicada.
+  await go('#/configuracoes')
+  const notice = page.getByRole('complementary', { name: 'Atualização disponível' })
+  await until(`oferecer a versão ${next}`, 180, async () => {
+    if ((await notice.count()) && (await notice.innerText()).includes(next)) return true
+    const search = page.getByRole('button', { name: 'Procurar atualização' })
+    if (await search.count()) { await search.click({ timeout: 5000 }); await wait(9000) }
+    return false
+  })
+  await page.screenshot({ path: 'telas/aviso.png' })
+  const before = pids()
+  await notice.getByRole('button', { name: 'Atualizar' }).click()
+  await until('trocar de versão', 180, () => version() === next)
+  await until('reabrir sozinho', 60, () => pids().some((p) => !before.includes(p)))
+  await wait(6000)
+  if (!pids().length) throw new Error('O aplicativo reaberto fechou sozinho.')
+  if (projects() !== 1) throw new Error('O projeto não sobreviveu à atualização.')
+  console.log(`Atualizado de ${old} para ${version()} pelo botão, reaberto e com o projeto preservado.`)
+  process.exit(0)
+} catch (e) {
+  await page.screenshot({ path: 'telas/falha.png', timeout: 10_000 }).catch(() => {})
+  console.error(e)
+  process.exit(1)
+}

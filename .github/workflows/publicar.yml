@@ -1,0 +1,36 @@
+# Botão "Run workflow": confere o instalador de proxima/, publica em Releases e testa a atualização.
+name: Publicar versão
+on: workflow_dispatch
+permissions: { contents: write }
+concurrency: publicar
+jobs:
+  windows:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Conferir o arquivo
+        id: versao
+        run: |
+          v=$(tr -d '\r\n' < proxima/versao.txt)
+          (cd proxima && sha256sum -c "satisfactory-master-studio-$v-setup.exe.sha256")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "::error::A versão $v já foi publicada."; exit 1; fi
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+      - run: npm install --prefix teste --no-audit --no-fund
+      - name: Abrir a versão nova no Windows
+        run: node teste/windows.mjs abrir "proxima/satisfactory-master-studio-${{ steps.versao.outputs.v }}-setup.exe" "${{ steps.versao.outputs.v }}"
+      - name: Publicar
+        run: |
+          v=${{ steps.versao.outputs.v }}; f="proxima/satisfactory-master-studio-$v-setup.exe"
+          gh release create "v$v" "$f" --target "$GITHUB_SHA" --title "Satisfactory Master Studio $v" --notes-file proxima/notas.md --latest
+          [[ "$(gh api "repos/$GH_REPO/releases/tags/v$v" --jq '.assets[0].digest')" == "sha256:$(cut -d' ' -f1 "$f.sha256")" ]]
+      - name: Atualizar uma versão antiga pelo botão do aplicativo
+        run: node teste/windows.mjs atualizar teste/versao-antiga-para-teste.exe 0.0.1 "${{ steps.versao.outputs.v }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: telas, path: telas, if-no-files-found: ignore }
