@@ -82,7 +82,16 @@ try {
   const notice = page.getByRole('complementary', { name: 'Atualização disponível' })
   let said
   await until(`oferecer a versão ${next}`, 180, async () => {
-    if ((await notice.count()) && (await notice.innerText()).includes(next)) return true
+    if (await notice.count()) {
+      const text = await notice.innerText()
+      if (text.includes(next)) return true
+      // O GitHub ainda respondeu com a anterior. As versões até a 0.3.1 só procuram de novo ao abrir.
+      console.log('O aplicativo ofereceu:', text.split('\n')[0])
+      await wait(15_000)
+      await page.reload()
+      await wait(3000)
+      return false
+    }
     // Criar o projeto termina abrindo o construtor, às vezes depois de já gravado: por isso a tela é pedida a cada tentativa.
     await go('#/configuracoes')
     await wait(500)
