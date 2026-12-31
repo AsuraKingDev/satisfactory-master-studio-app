@@ -31,6 +31,12 @@ const clean = async () => {
 }
 
 mkdirSync('telas', { recursive: true })
+// Logo após publicar, o GitHub ainda pode responder com a versão anterior. O aplicativo aberto nessa hora oferece a anterior e não procura de novo.
+if (mode === 'atualizar') await until(`o GitHub mostrar a versão ${next}`, 300, async () => {
+  const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/releases/latest`)
+  if ((await r.json()).tag_name === `v${next}`) return true
+  await wait(14_000)
+})
 execFileSync(resolve(setup), ['/S'])
 await until('instalar', 90, () => existsSync(exe) && version() === old)
 console.log('Instalada:', old)
