@@ -1,10 +1,8 @@
-- Itens, receitas, nomes, custos, desbloqueios, consumo e medidas agora vêm direto dos arquivos do jogo.
-- Consumo corrigido: entrada do hipertubo (10 MW), plataforma de salto (5 MW), elevador de pessoal (20 MW), portal e portal satélite (250 MW). Um elevador já colocado em um projeto passa a pedir ligação de energia.
-- Espaço ocupado pelo gerador a combustível e pelo Elevador Espacial corrigido.
-- MAE reanimada e Flutuador de MAE aparecem liberados pela pesquisa no MAM, e não só no Tier 9.
-- Limite de calcário no mapa corrigido: 69.300 por minuto, e não 69.900.
-- Entradas e saídas das máquinas, fases do Elevador Espacial e limites do mapa agora vêm dos arquivos do jogo. Fatos de transporte conferidos na Satisfactory Wiki.
-- As receitas de energia nuclear deixam de aparecer como não confirmadas.
+- Portal Principal, Portal Satélite e Amplificador de energia alienígena entram no construtor 3D, em tamanho real e com modelo próprio.
+- O Portal Principal recebe Células de singularidade pela esteira, 2 por minuto. O programa avisa quando falta energia, esteira ou célula.
+- O Amplificador gera 500 MW e aumenta a energia da rede em 10%, ou em 30% com 5 Matrizes de energia alienígena por minuto. O bônus entra na conta da fábrica.
+- A Enciclopédia mostra o consumo dessas construções, o bônus e o pico de energia dos portais ao ligar (1.000 MW).
+- Atualização: dá para procurar de novo mesmo com uma versão já encontrada, e o botão Atualizar sempre baixa a mais nova.
 
 Seus projetos continuam no lugar.
 
