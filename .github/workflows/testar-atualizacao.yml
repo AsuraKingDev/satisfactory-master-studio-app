@@ -1,14 +1,11 @@
 # Confere a última versão publicada sem login e testa o botão Atualizar a partir da 0.0.1. Não publica nada.
 name: Testar atualização
-on:
-  workflow_dispatch:
-  push: { branches: ['claude/**'] }
+on: workflow_dispatch
 permissions: { contents: read }
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4, 5, 6] } }
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
@@ -31,4 +28,4 @@ jobs:
         run: node teste/windows.mjs atualizar teste/versao-antiga-para-teste.exe 0.0.1 "${{ steps.versao.outputs.v }}"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'telas-${{ matrix.n }}', path: telas, if-no-files-found: ignore }
+        with: { name: telas, path: telas, if-no-files-found: ignore }
