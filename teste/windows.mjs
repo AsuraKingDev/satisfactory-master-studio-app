@@ -75,10 +75,14 @@ try {
   // A API do GitHub pode levar alguns segundos para mostrar a versão recém-publicada.
   await go('#/configuracoes')
   const notice = page.getByRole('complementary', { name: 'Atualização disponível' })
+  let said
   await until(`oferecer a versão ${next}`, 180, async () => {
     if ((await notice.count()) && (await notice.innerText()).includes(next)) return true
     const search = page.getByRole('button', { name: 'Procurar atualização' })
-    if (await search.count()) { await search.click({ timeout: 5000 }); await wait(9000) }
+    if (await search.count()) {
+      await search.click({ timeout: 5000 })
+      for (let i = 0; i < 18; i++) { await wait(500); for (const m of await page.locator('.toast').allInnerTexts()) if (m !== said) console.log('O aplicativo disse:', said = m) }
+    }
     return false
   })
   await page.screenshot({ path: 'telas/aviso.png' })

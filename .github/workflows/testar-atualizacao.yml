@@ -1,0 +1,33 @@
+# Confere a última versão publicada sem login e testa o botão Atualizar a partir da 0.0.1. Não publica nada.
+name: Testar atualização
+on:
+  workflow_dispatch:
+  push: { branches: ['claude/**'] }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --prefix teste --no-audit --no-fund
+      - name: Conferir sem login
+        id: versao
+        run: |
+          v=$(tr -d '\r\n' < proxima/versao.txt); f="satisfactory-master-studio-$v-setup.exe"
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+          echo "API: $(curl -sS -D cab.txt -o api.json -w '%{http_code}' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")"
+          grep -i 'x-ratelimit' cab.txt || true
+          node -e "const r=JSON.parse(require('fs').readFileSync('api.json','utf8'));console.log(r.tag_name??r.message,(r.assets??[]).map(a=>a.name+' '+a.digest).join())"
+          echo "Página: $(curl -sS -o /dev/null -w '%{redirect_url}' "https://github.com/$GITHUB_REPOSITORY/releases/latest")"
+          curl -fsSL -o "$RUNNER_TEMP/$f" "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f"
+          cp "proxima/$f.sha256" "$RUNNER_TEMP/" && cd "$RUNNER_TEMP" && sha256sum -c "$f.sha256"
+      - name: Atualizar uma versão antiga pelo botão do aplicativo
+        run: node teste/windows.mjs atualizar teste/versao-antiga-para-teste.exe 0.0.1 "${{ steps.versao.outputs.v }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: telas, path: telas, if-no-files-found: ignore }
