@@ -27,5 +27,6 @@ O aplicativo avisa ao abrir quando há versão nova. Clique em **Atualizar** e e
 ## Créditos
 
 - Satisfactory, seus nomes, imagens e ícones são © Coffee Stain Studios.
-- Dados do jogo a partir de [satisfactory-planner](https://github.com/Q0074313/satisfactory-planner) (AGPL-3.0) e [ficsit_planner](https://github.com/Albis0/ficsit_planner) (GPL-3.0-or-later), conferidos com [SatisfactoryTools](https://github.com/greeny/SatisfactoryTools) (MIT).
+- Dados lidos dos arquivos do próprio jogo, © Coffee Stain Studios. Fatos de transporte e fluidos conferidos na [Satisfactory Wiki](https://satisfactory.wiki.gg) (CC BY-NC-SA 4.0).
+- A versão 0.3.0 usava dados de [satisfactory-planner](https://github.com/Q0074313/satisfactory-planner) (AGPL-3.0) e [ficsit_planner](https://github.com/Albis0/ficsit_planner) (GPL-3.0-or-later), conferidos com [SatisfactoryTools](https://github.com/greeny/SatisfactoryTools) (MIT).
 - Fontes Barlow e Barlow Condensed, SIL Open Font License 1.1.

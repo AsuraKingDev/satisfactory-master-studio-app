@@ -1,9 +1,10 @@
-- Nomes das máquinas sobre o 3D, no gerador, no construtor, na biblioteca e nas aulas. De longe, a fileira vira um nome só ("4 × Construtor · Fio"). O botão de etiqueta liga e desliga.
-- Passar o mouse mostra o que é cada máquina, divisor, esteira, tubo ou poste.
-- Clicar abre a ficha: situação, receita, consumo, posição, de onde recebe e para onde envia.
-- Lista das construções da fábrica: um clique destaca todas de um tipo na vista.
-- No construtor 3D, o painel lateral também mostra de onde a máquina recebe e para onde envia.
-- O aplicativo avisa quando há versão nova e se atualiza com um clique. Em Configurações dá para procurar na hora ou desligar a procura.
+- Itens, receitas, nomes, custos, desbloqueios, consumo e medidas agora vêm direto dos arquivos do jogo.
+- Consumo corrigido: entrada do hipertubo (10 MW), plataforma de salto (5 MW), elevador de pessoal (20 MW), portal e portal satélite (250 MW). Um elevador já colocado em um projeto passa a pedir ligação de energia.
+- Espaço ocupado pelo gerador a combustível e pelo Elevador Espacial corrigido.
+- MAE reanimada e Flutuador de MAE aparecem liberados pela pesquisa no MAM, e não só no Tier 9.
+- Limite de calcário no mapa corrigido: 69.300 por minuto, e não 69.900.
+- Entradas e saídas das máquinas, fases do Elevador Espacial e limites do mapa agora vêm dos arquivos do jogo. Fatos de transporte conferidos na Satisfactory Wiki.
+- As receitas de energia nuclear deixam de aparecer como não confirmadas.
 
 Seus projetos continuam no lugar.
 
