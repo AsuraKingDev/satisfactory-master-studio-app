@@ -24,6 +24,8 @@ jobs:
       - run: npm install --prefix teste --no-audit --no-fund
       - name: Abrir a versão nova no Windows
         run: node teste/windows.mjs abrir "proxima/satisfactory-master-studio-${{ steps.versao.outputs.v }}-setup.exe" "${{ steps.versao.outputs.v }}"
+      - name: Trocar a versão antiga pela nova com o aplicativo aberto
+        run: node teste/windows.mjs trocar teste/versao-antiga-para-teste.exe 0.0.1 "${{ steps.versao.outputs.v }}" "proxima/satisfactory-master-studio-${{ steps.versao.outputs.v }}-setup.exe"
       - name: Publicar
         run: |
           v=${{ steps.versao.outputs.v }}; f="proxima/satisfactory-master-studio-$v-setup.exe"
